@@ -1,0 +1,932 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top left, #2e1065 0%, #0f172a 48%, #030307 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+/* Kanvas Bintang Galaksi */
+#starCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(23, 21, 59, 0.96) 0%, rgba(9, 11, 20, 0.98) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  animation: fadeIn 0.4s ease;
+}
+
+
+.card.spotify-card {
+  max-width: 480px;
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.88) 0%, rgba(15, 23, 42, 0.92) 45%, rgba(9, 9, 11, 0.96) 100%);
+  overflow: visible;
+  border: 1.5px solid rgba(139, 92, 246, 0.55);
+  box-shadow: 0 0 35px rgba(139, 92, 246, 0.28), 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.hidden { display: none !important; }
+
+.badge-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+
+h1, h2 {
+  color: #ffffff;
+  margin-bottom: 12px;
+  letter-spacing: -0.3px;
+}
+
+p {
+  color: #94a3b8;
+  font-size: 14.5px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.hint-text { font-size: 13px; margin-bottom: 0; }
+
+input[type="text"], input[type="password"], input[type="number"] {
+  width: 100%;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  border: 1.5px solid #3b82f6;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  transition: border 0.3s, box-shadow 0.3s;
+}
+
+input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+}
+
+.btn {
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+  color: #ffffff;
+  border: none;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 30px;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+  transition: transform 0.2s, filter 0.3s;
+  margin-top: 6px;
+}
+
+.btn:hover {
+  transform: scale(1.02);
+  filter: brightness(1.12);
+}
+
+.btn-skip {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+  box-shadow: none;
+}
+
+.btn-finish {
+  margin-top: 18px;
+  background: linear-gradient(90deg, #2563eb 0%, #9333ea 100%);
+}
+
+.error-msg {
+  color: #f87171;
+  font-size: 13px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.score-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  color: white;
+  padding: 5px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.card.photo-reveal-card {
+  max-width: 760px;
+}
+
+.photo-reveal-frame {
+  width: 100%;
+  height: clamp(280px, 58vh, 620px);
+  margin: 12px auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 18px;
+  background: radial-gradient(circle, #1e1b4b 0%, #0f172a 72%, #030307 100%);
+}
+
+.photo-reveal-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.1;
+  filter: blur(28px);
+  transform: scale(1.08);
+  transition: opacity 3s ease, filter 3s ease, transform 3s ease;
+}
+
+.photo-reveal-image.revealed {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+/* Spotify Now Playing */
+.spotify-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.spotify-header span {
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.spotify-header strong {
+  font-size: 15px;
+  color: #e2e8f0;
+}
+
+.sub-umur {
+  color: #a78bfa;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.track-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.track-text h3 {
+  font-size: 19px;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.track-text p {
+  font-size: 13.5px;
+  color: #cbd5e1;
+  margin-bottom: 0;
+  line-height: 1.4;
+}
+
+.heart-icon {
+  font-size: 22px;
+  margin-left: 12px;
+}
+
+.progress-area {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+#progressBar {
+  width: 100%;
+  height: 5px;
+  accent-color: #8b5cf6;
+  background: #334155;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.time-stamps {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.player-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  margin-top: 6px;
+}
+
+.ctrl-btn {
+  background: transparent;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+  color: #e2e8f0;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.ctrl-btn:hover { transform: scale(1.15); }
+.ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+.play-pause-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #3b82f6 0%, #9333ea 100%);
+  color: #ffffff;
+  font-size: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
+  transition: transform 0.2s;
+}
+
+.play-pause-btn:hover { transform: scale(1.08); }
+
+/* Amplop Surat Biru-Ungu */
+.envelope-wrapper {
+  position: relative;
+  width: 280px;
+  height: 180px;
+  margin: 30px auto 20px auto;
+  background-color: #312e81;
+  border-radius: 0 0 12px 12px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(88, 28, 135, 0.5);
+}
+.envelope-wrapper#amplopUcapan {
+  background-color: #f8fafc;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+}
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-left: 140px solid transparent;
+  border-right: 140px solid transparent;
+  border-top: 95px solid #1e1b4b;
+  transform-origin: top;
+  transition: transform 0.6s ease;
+  z-index: 3;
+}
+.envelope-wrapper#amplopUcapan .envelope-flap {
+  border-top-color: #ffffff;
+}
+.envelope-pocket {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-left: 140px solid #4338ca;
+  border-right: 140px solid #4338ca;
+  border-bottom: 90px solid #6d28d9;
+  border-top: 90px solid transparent;
+  border-radius: 0 0 12px 12px;
+  z-index: 2;
+}
+.envelope-wrapper#amplopUcapan .envelope-pocket {
+  border-left-color: #e5e7eb;
+  border-right-color: #e5e7eb;
+  border-bottom-color: #f8fafc;
+}
+.birthday-envelope-heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  fill: #e11d48;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.24));
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s ease;
+}
+.envelope-wrapper.open .birthday-envelope-heart {
+  opacity: 0;
+}
+.birthday-envelope-to {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111827;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.envelope-wrapper.open .birthday-envelope-to {
+  opacity: 0;
+}
+.letter-paper {
+  position: absolute;
+  bottom: 10px;
+  left: 15px;
+  width: 250px;
+  height: 150px;
+  background: #0f172a;
+  color: #f1f5f9;
+  border-radius: 10px;
+  padding: 15px;
+  transition: all 0.7s ease;
+  z-index: 1;
+  overflow: hidden;
+  text-align: left;
+}
+.envelope-wrapper.open .envelope-flap { transform: rotateX(180deg); z-index: 0; }
+.envelope-wrapper.open .letter-paper {
+  transform: translateY(-70px);
+  height: auto;
+  min-height: 230px;
+  z-index: 4;
+  border: 1.5px solid #8b5cf6;
+}
+
+.envelope-wrapper#amplop.open .letter-paper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  width: min(90vw, 440px);
+  max-height: min(75vh, 560px);
+  max-height: min(75dvh, 560px);
+  transform: translate(-50%, -50%);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
+}
+.letter-text {
+  color: #e2e8f0;
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.letter-text p {
+  color: inherit;
+  margin: 0 0 12px;
+}
+
+.letter-text p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-text .letter-recipient {
+  color: #c4b5fd;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.birthday-letter-paper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+}
+
+.birthday-letter-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  opacity: 0;
+}
+
+.birthday-letter-backdrop {
+  position: absolute;
+  inset: -16px;
+  background:
+    linear-gradient(rgba(3, 3, 7, 0.38), rgba(3, 3, 7, 0.38)),
+    url("MDC.jpg") center / cover no-repeat;
+  filter: blur(8px);
+  transform: scale(1.04);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.envelope-wrapper.open .birthday-letter-paper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  transform: none;
+  transition: none;
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+  z-index: 1000;
+  animation: birthdayLetterEmergence 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.envelope-wrapper.open .birthday-letter-backdrop {
+  position: fixed;
+  inset: -16px;
+  z-index: 999;
+  opacity: 1;
+}
+
+.envelope-wrapper.open .birthday-letter-image {
+  opacity: 1;
+}
+
+@keyframes birthdayLetterEmergence {
+  0% {
+    top: var(--birthday-letter-start-top);
+    left: var(--birthday-letter-start-left);
+    width: var(--birthday-letter-start-width);
+    height: var(--birthday-letter-start-height);
+    border-radius: 10px;
+  }
+  24% {
+    top: calc(var(--birthday-letter-start-top) - 70px);
+    left: var(--birthday-letter-start-left);
+    width: var(--birthday-letter-start-width);
+    height: var(--birthday-letter-start-height);
+    border-radius: 10px;
+  }
+  100% {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+#btnSelesaiUcapan:not(.hidden) {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  width: 90vw;
+  max-width: 440px;
+  margin: 0;
+  transform: translateX(-50%);
+  z-index: 1001;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- PAPAN SUDOKU 9x9 (LEVEL 3 SULIT) --- */
+.sudoku-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: 100%;
+  max-width: 342px;
+  margin: 0 auto 12px auto;
+  border: 2.5px solid #8b5cf6;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+}
+
+.sudoku-cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  outline: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+
+.sudoku-cell:focus {
+  background: rgba(139, 92, 246, 0.28);
+  color: #ffffff;
+}
+
+.sudoku-cell.fixed {
+  background: rgba(49, 46, 129, 0.55);
+  color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+/* Garis pembatas vertikal 3x3 (setelah kolom ke-3 dan ke-6) */
+.sudoku-cell:nth-child(9n + 3),
+.sudoku-cell:nth-child(9n + 6) {
+  border-right: 2.5px solid #8b5cf6;
+}
+
+/* Garis pembatas horizontal 3x3 (setelah baris ke-3 dan ke-6) */
+.sudoku-cell:nth-child(n + 19):nth-child(-n + 27),
+.sudoku-cell:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 2.5px solid #8b5cf6;
+}
+
+/* Galeri foto dan pemutar musik */
+.poem-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+
+.poem-text {
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.7;
+  color: #f1f5f9;
+  white-space: pre-line;
+  margin-bottom: 18px;
+}
+
+.grid-2x10 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.grid-item {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border: 1.5px solid rgba(139, 92, 246, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.grid-item:hover {
+  transform: scale(1.03);
+  border-color: #38bdf8;
+}
+
+.grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #09090b;
+  display: block;
+}
+
+.grid-item-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 22px 8px 8px 8px;
+  background: linear-gradient(to top, rgba(5, 5, 12, 0.92), transparent);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Bar Atas di dalam Layar Spotify */
+.player-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.back-grid-btn {
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.now-playing-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #38bdf8;
+}
+
+/* --- BINGKAI MAWAR UNGU-BIRU DENGAN ANIMASI TUMBUH --- */
+.rose-frame {
+  display: none;
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.rose-corner {
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.65));
+}
+
+.rose-corner.top-left {
+  top: 0;
+  left: 0;
+}
+
+.rose-corner.bottom-right {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+
+/* 1. Animasi Tangkai Sulur Merambat Tumbuh */
+.vine-path {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: growVine 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vine-path.delay-1 {
+  animation-delay: 0.4s;
+}
+
+/* 2. Animasi Daun Muncul & Berayun Lembut */
+.rose-leaf {
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  animation: growLeaf 1.2s ease-out 0.9s forwards, swayLeaf 4s ease-in-out 2.1s infinite alternate;
+}
+
+.rose-leaf.delay-1 {
+  animation-delay: 1.2s, 2.4s;
+}
+
+.rose-leaf.delay-2 {
+  animation-delay: 1.5s, 2.7s;
+}
+
+/* 3. Animasi Kuntum Mawar Mekar */
+.rose-bloom {
+  opacity: 0;
+  transform: scale(0) rotate(-35deg);
+  animation: bloomRose 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s forwards, pulseBloom 3.5s ease-in-out 2.8s infinite alternate;
+}
+
+.rose-bloom.delay-2 {
+  animation-delay: 1.7s, 3.2s;
+}
+
+@keyframes growVine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes growLeaf {
+  to {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+@keyframes swayLeaf {
+  from {
+    transform: scale(1) rotate(-3deg);
+  }
+  to {
+    transform: scale(1.04) rotate(4deg);
+  }
+}
+
+@keyframes bloomRose {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes pulseBloom {
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  to {
+    transform: scale(1.08);
+    filter: brightness(1.25);
+  }
+}
+
+/* --- TANDA MATA KATA SANDI --- */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.password-wrapper input {
+  margin-bottom: 0;
+  padding-right: 45px; /* Memberi ruang agar teks sandi tidak menabrak ikon */
+}
+
+.toggle-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 19px;
+  cursor: pointer;
+  color: #c4b5fd;
+  padding: 4px;
+  line-height: 1;
+}
+
+.toggle-eye:hover {
+  transform: translateY(-50%) scale(1.15);
+}
+
+/* Sampul foto dan piringan hitam */
+.spotify-flip-card {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  margin: 10px auto 26px auto;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  cursor: pointer;
+}
+
+.spotify-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.spotify-flip-card.flipped .spotify-flip-inner {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+
+.spotify-flip-front,
+.spotify-flip-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 18px;
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+}
+
+.spotify-flip-front {
+  background: transparent;
+  display: block;
+  transform: rotateY(0deg);
+  z-index: 2;
+}
+
+.spotify-flip-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.spotify-flip-back {
+  background: linear-gradient(145deg, #1e1b4b 0%, #0f172a 55%, #09090b 100%);
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 20px;
+  text-align: center;
+  z-index: 1;
+  overflow-y: auto;
+}
+
+.spotify-flip-card.flipped .spotify-flip-front {
+  pointer-events: none;
+}
+
+.vinyl-disc {
+  position: absolute;
+  bottom: -16px;
+  right: 8px;
+  z-index: 10;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.1), transparent 38%),
+    repeating-radial-gradient(
+      #09090b 0px,
+      #222228 1px,
+      #101014 2px,
+      #09090b 4px
+    );
+  border: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.vinyl-disc.playing {
+  animation: spinDisc 6s linear infinite;
+}
+
+.vinyl-disc img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #38bdf8;
+  display: block;
+}
+
+@keyframes spinDisc {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
