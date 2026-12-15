@@ -1,8 +1,10 @@
 const canvas = document.getElementById('starCanvas');
+let updateStarAnimation = () => {};
 if (canvas) {
   const ctx = canvas.getContext('2d');
   let stars = [];
   let shootingStars = [];
+  let starAnimationFrame = null;
   const starCount = window.matchMedia('(max-width: 600px)').matches ? 70 : 150;
   const albumPage = document.getElementById('page5');
   const ninjaPage = document.getElementById('page3');
@@ -45,14 +47,18 @@ if (canvas) {
   }
   setInterval(createShootingStar, 3000);
 
+  function starsShouldBeHidden() {
+    return (albumPage && !albumPage.classList.contains('hidden')) ||
+      (ninjaPage && !ninjaPage.classList.contains('hidden')) ||
+      (lastLetterPage && !lastLetterPage.classList.contains('hidden')) ||
+      (finalPhotoPage && !finalPhotoPage.classList.contains('hidden')) ||
+      (birthdayEnvelope && birthdayEnvelope.classList.contains('open'));
+  }
+
   function animateStars() {
-    if ((albumPage && !albumPage.classList.contains('hidden')) ||
-        (ninjaPage && !ninjaPage.classList.contains('hidden')) ||
-        (lastLetterPage && !lastLetterPage.classList.contains('hidden')) ||
-        (finalPhotoPage && !finalPhotoPage.classList.contains('hidden')) ||
-        (birthdayEnvelope && birthdayEnvelope.classList.contains('open'))) {
+    starAnimationFrame = null;
+    if (starsShouldBeHidden()) {
       canvas.style.display = 'none';
-      requestAnimationFrame(animateStars);
       return;
     }
     canvas.style.display = 'block';
@@ -107,9 +113,26 @@ if (canvas) {
     }
     ctx.globalAlpha = 1;
 
-    requestAnimationFrame(animateStars);
+    starAnimationFrame = requestAnimationFrame(animateStars);
   }
-  requestAnimationFrame(animateStars);
+
+  updateStarAnimation = function () {
+    if (starsShouldBeHidden()) {
+      canvas.style.display = 'none';
+      shootingStars = [];
+      if (starAnimationFrame !== null) {
+        cancelAnimationFrame(starAnimationFrame);
+        starAnimationFrame = null;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    if (starAnimationFrame === null) {
+      starAnimationFrame = requestAnimationFrame(animateStars);
+    }
+  };
+  updateStarAnimation();
 }
 
 const NAMA_BENAR = "miranda da costa";
@@ -121,18 +144,18 @@ const PELUANG_JEBAKAN_PER_GELOMBANG = 0.3;
 
 // Edit judulLagu, subJudul, judulPuisi, dan puisi per foto; pengunjung hanya dapat membacanya.
 const DATA_SLIDE = [
-  { foto: "foto1.jpg",  lagu: "lagu1.mp3",  judulLagu: "Isn't She Lovely", subJudul: "Stevie Wonder", judulPuisi: "from: xiapakamu", puisi: "Happy birtday sweetheart,\nWishing you all the happiness in the world.\nHope you find what you are looking for,\nand hope you live with no regrets. I guess everything happens for a reason.\nGod bless you always. Live, love, and laugh, honey! " },
-  { foto: "foto2.jpg",  lagu: "lagu2.mp3",  judulLagu: "Perfect", subJudul: "Ed Sheeran", judulPuisi: "from: nonchalant man", puisi: "Happy birtday My ladyy,\nMay your special day be blessed with endless joy, grace, and every wish your noble heart desires.\nLong may you reign in happiness, my queen." },
-  { foto: "foto3.jpg",  lagu: "lagu3.mp3",  judulLagu: "Pasilyo", subJudul: "SunKissed Lola", judulPuisi: "from: Kk sepupunya Claudia yang tinggal di bungawaru", puisi: "Happy 19th to this lovely girl" },
-  { foto: "foto4.jpg",  lagu: "lagu4.mp3",  judulLagu: "Best Part", subJudul: "Daniel Caesar", judulPuisi: "from: kembarannya k3by", puisi: "HBD lovee,\nkeep smiling, keep nonchalant, and\nlive the life the way you want, honey" },
-  { foto: "foto5.jpg",  lagu: "lagu5.mp3",  judulLagu: "My Love Mine All Mine", subJudul: "Mitski", judulPuisi: "from: kk nong yang tinggal di bungawaru pojok, rumah warna hijau, pohon mangga depan", puisi: "selamat ulang tahun kk Nona\njangan lupa tiup lilin ee\nte dari tadi beta su maleleh duluan\nlihat kk nona pung senyum maniss nii" },
-  { foto: "foto6.jpg",  lagu: "lagu6.mp3",  judulLagu: "Blue", subJudul: "Yung kai", judulPuisi: "from: Ama Sabu, marga Tige", puisi: "selamat ulang tahun inaa sayangg\nmaaf ee belum ada kado nih\n Semoga selalu happy birthday" },
-  { foto: "foto7.jpg",  lagu: "lagu7.mp3",  judulLagu: "Snooze", subJudul: "SZA", judulPuisi: "from: kk nong yang lahir dahulu 29 november 2007", puisi: "HBD sayangg, saya ju HBD nihh (Hari-hari Butuh Duit)" },
-  { foto: "foto8.jpg",  lagu: "lagu8.mp3",  judulLagu: "Sure Thing", subJudul: "Miguel", judulPuisi: "from: sepupunya Justin Bieber", puisi: "Happy Birtday My love, i talk to jesus about you\n you're special to me in every way\nthankyou for being who you are. " },
-  { foto: "foto9.jpg",  lagu: "lagu9.mp3",  judulLagu: "Roses & Sunflowers", subJudul: "Timmy Albert", judulPuisi: "from: nong samuel (nama tengah)", puisi: "HBD kk nona, aku lihat lihat muka kamu\nantagonis banget ya\n(antara gorgeous dan manis)" },
-  { foto: "foto10.jpg", lagu: "lagu10.mp3", judulLagu: "Photograph", subJudul: "Ed Sheeran", judulPuisi: "from: Cowo infor kelas 1, Telkom surabaya, Nim: 00090", puisi: "izin save fotonya yah kak, soalnya disuruh dosen ngumpulin hal hal indah" },
-  { foto: "foto11.jpg", lagu: "lagu11.mp3", judulLagu: "To the Bone", subJudul: "Pamungkas", judulPuisi: "from: Abby punya kk laki laki pertama", puisi: "HBD mirann sayangg, sehat selaluu, jaga kesehatan eee, God bless you my love\nsu 19 tahun ooo, su bukan adi adi dong laii\nbegitu koo tanta mirannnnnnn" },
-  { foto: "foto12.jpg", lagu: "lagu12.mp3", judulLagu: "Thinking Out Loud", subJudul: "Ed Sheeran", judulPuisi: "from: Grimmy", puisi: "Ini kameranya salah angle\natau kamunya yang looks like an angel?\nehh tasalah...." },
+  { foto: "foto1.jpg",  lagu: "Lagu1.mp3",  judulLagu: "Isn't She Lovely", subJudul: "Stevie Wonder", judulPuisi: "from: xiapakamu", puisi: "Happy birtday sweetheart,\nWishing you all the happiness in the world.\nHope you find what you are looking for,\nand hope you live with no regrets. I guess everything happens for a reason.\nGod bless you always. Live, love, and laugh, honey! " },
+  { foto: "foto2.jpg",  lagu: "Lagu2.mp3",  judulLagu: "Perfect", subJudul: "Ed Sheeran", judulPuisi: "from: nonchalant man", puisi: "Happy birtday My ladyy,\nMay your special day be blessed with endless joy, grace, and every wish your noble heart desires.\nLong may you reign in happiness, my queen." },
+  { foto: "foto3.jpg",  lagu: "Lagu3.mp3",  judulLagu: "Pasilyo", subJudul: "SunKissed Lola", judulPuisi: "from: Kk sepupunya Claudia yang tinggal di bungawaru", puisi: "Happy 19th to this lovely girl" },
+  { foto: "foto4.jpg",  lagu: "Lagu4.mp3",  judulLagu: "Best Part", subJudul: "Daniel Caesar", judulPuisi: "from: kembarannya k3by", puisi: "HBD lovee,\nkeep smiling, keep nonchalant, and\nlive the life the way you want, honey" },
+  { foto: "foto5.jpg",  lagu: "Lagu5.mp3",  judulLagu: "My Love Mine All Mine", subJudul: "Mitski", judulPuisi: "from: kk nong yang tinggal di bungawaru pojok, rumah warna hijau, pohon mangga depan", puisi: "selamat ulang tahun kk Nona\njangan lupa tiup lilin ee\nte dari tadi beta su maleleh duluan\nlihat kk nona pung senyum maniss nii" },
+  { foto: "foto6.jpg",  lagu: "Lagu6.mp3",  judulLagu: "Blue", subJudul: "Yung kai", judulPuisi: "from: Ama Sabu, marga Tige", puisi: "selamat ulang tahun inaa sayangg\nmaaf ee belum ada kado nih\n Semoga selalu happy birthday" },
+  { foto: "foto7.jpg",  lagu: "Lagu7.mp3",  judulLagu: "Snooze", subJudul: "SZA", judulPuisi: "from: kk nong yang lahir dahulu 29 november 2007", puisi: "HBD sayangg, saya ju HBD nihh (Hari-hari Butuh Duit)" },
+  { foto: "foto8.jpg",  lagu: "Lagu8.mp3",  judulLagu: "Sure Thing", subJudul: "Miguel", judulPuisi: "from: sepupunya Justin Bieber", puisi: "Happy Birtday My love, i talk to jesus about you\n you're special to me in every way\nthankyou for being who you are. " },
+  { foto: "foto9.jpg",  lagu: "Lagu9.mp3",  judulLagu: "Roses & Sunflowers", subJudul: "Timmy Albert", judulPuisi: "from: nong samuel (nama tengah)", puisi: "HBD kk nona, aku lihat lihat muka kamu\nantagonis banget ya\n(antara gorgeous dan manis)" },
+  { foto: "foto10.jpg", lagu: "Lagu10.mp3", judulLagu: "Photograph", subJudul: "Ed Sheeran", judulPuisi: "from: Cowo infor kelas 1, Telkom surabaya, Nim: 00090", puisi: "izin save fotonya yah kak, soalnya disuruh dosen ngumpulin hal hal indah" },
+  { foto: "foto11.jpg", lagu: "Lagu11.mp3", judulLagu: "To the Bone", subJudul: "Pamungkas", judulPuisi: "from: Abby punya kk laki laki pertama", puisi: "HBD mirann sayangg, sehat selaluu, jaga kesehatan eee, God bless you my love\nsu 19 tahun ooo, su bukan adi adi dong laii\nbegitu koo tanta mirannnnnnn" },
+  { foto: "foto12.jpg", lagu: "Lagu12.mp3", judulLagu: "Thinking Out Loud", subJudul: "Ed Sheeran", judulPuisi: "from: Grimmy", puisi: "Ini kameranya salah angle\natau kamunya yang looks like an angel?\nehh tasalah...." },
 ];
 
 
@@ -147,6 +170,7 @@ function pindahHalaman(dari, ke) {
   if (!halamanTujuan) return;
   if (halamanSekarang) halamanSekarang.classList.add('hidden');
   halamanTujuan.classList.remove('hidden');
+  updateStarAnimation();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -181,6 +205,7 @@ grimmyImg.src = "wajah.jpg";
 
 let ninjaRunning = false;
 let ninjaAnimId = null;
+let ninjaFinishTimeout = null;
 let grimmyTargets = [];
 let cryingTraps = [];
 let grimmyHalves = [];
@@ -193,6 +218,7 @@ let lastSpawnTime = 0;
 let ninjaFinishPending = false;
 
 function mulaiNinjaGame() {
+  hentikanNinjaGame();
   skorGame = 0;
   document.getElementById('skorText').innerText = "0";
   grimmyTargets = [];
@@ -213,13 +239,20 @@ function mulaiNinjaGame() {
   }
 
   lastSpawnTime = performance.now();
-  if (ninjaAnimId) cancelAnimationFrame(ninjaAnimId);
   ninjaAnimId = requestAnimationFrame(loopNinjaGame);
 }
 
 function hentikanNinjaGame() {
   ninjaRunning = false;
-  if (ninjaAnimId) cancelAnimationFrame(ninjaAnimId);
+  if (ninjaAnimId !== null) {
+    cancelAnimationFrame(ninjaAnimId);
+    ninjaAnimId = null;
+  }
+  if (ninjaFinishTimeout !== null) {
+    clearTimeout(ninjaFinishTimeout);
+    ninjaFinishTimeout = null;
+  }
+  ninjaFinishPending = false;
 }
 
 function lewatiNinjaGame(halamanSaatIni) {
@@ -546,7 +579,8 @@ function perbaruiSkorNinja(perubahan) {
 
   if (skorGame >= TARGET_SKOR_NINJA && !ninjaFinishPending) {
     ninjaFinishPending = true;
-    setTimeout(() => {
+    ninjaFinishTimeout = setTimeout(() => {
+      ninjaFinishTimeout = null;
       hentikanNinjaGame();
       pindahHalaman('page3', 'pageMath');
     }, 650);
@@ -658,9 +692,10 @@ function bukaPemutarSpotify(index) {
   audioPlayer.play().then(() => {
     document.getElementById('toggleAudioBtn').innerText = "⏸️";
     if (disc) disc.classList.add('playing');
-  }).catch(() => {
+  }).catch((error) => {
     document.getElementById('toggleAudioBtn').innerText = "▶️";
     if (disc) disc.classList.remove('playing');
+    console.error('Tidak dapat memutar lagu album:', error);
   });
 
   document.getElementById('prevBtn').disabled = (index === 0);
@@ -682,7 +717,11 @@ function toggleMusik() {
     audioPlayer.play().then(() => {
       btn.innerText = "⏸️";
       if (disc) disc.classList.add('playing');
-    }).catch(() => {});
+    }).catch((error) => {
+      btn.innerText = "▶️";
+      if (disc) disc.classList.remove('playing');
+      console.error('Tidak dapat melanjutkan lagu album:', error);
+    });
   } else {
     audioPlayer.pause();
     btn.innerText = "▶️";
@@ -725,6 +764,13 @@ if (audioPlayer) {
   audioPlayer.addEventListener('loadedmetadata', function () {
     const totalDuration = document.getElementById('totalDuration');
     if (totalDuration) totalDuration.innerText = formatDurasi(audioPlayer.duration);
+  });
+
+  audioPlayer.addEventListener('ended', function () {
+    const toggleBtn = document.getElementById('toggleAudioBtn');
+    const disc = document.getElementById('vinylDisc');
+    if (toggleBtn) toggleBtn.innerText = "▶️";
+    if (disc) disc.classList.remove('playing');
   });
 }
 
@@ -770,6 +816,7 @@ function bukaSuratUcapan() {
   envelope.style.setProperty('--birthday-letter-start-width', `${letterBounds.width}px`);
   envelope.style.setProperty('--birthday-letter-start-height', `${letterBounds.height}px`);
   envelope.classList.add('open');
+  updateStarAnimation();
   const instruction = document.getElementById('instruksiSuratUcapan');
   const finishButton = document.getElementById('btnSelesaiUcapan');
 
@@ -789,6 +836,7 @@ function selesaiBukaSurat() {
   const continueButton = document.getElementById('btnLanjutAlbum');
 
   envelope.classList.remove('open');
+  updateStarAnimation();
   instruction.innerText = "Surat ucapan selesai dibuka. Lanjutkan ke album jika sudah siap.";
   finishButton.classList.add('hidden');
   continueButton.classList.remove('hidden');
@@ -810,7 +858,9 @@ function bukaSurat() {
 
   if (amplop.classList.contains('open')) {
     if (musikSurat) {
-      musikSurat.play().catch(() => {});
+      musikSurat.play().catch((error) => {
+        console.error('Tidak dapat memutar lagu surat:', error);
+      });
     }
   } else {
     if (musikSurat) {
@@ -852,7 +902,7 @@ function putarLaguFotoTerakhir() {
     tombol.disabled = true;
     tombol.innerText = 'Foto sudah terlihat 💖';
   }).catch((error) => {
-    console.error('Lagu LAST.MP3 tidak dapat diputar:', error);
+    console.error('Lagu LAST.mp3 tidak dapat diputar:', error);
     tombol.disabled = false;
     tombol.innerText = 'Ketuk untuk memutar lagu 🎵';
   });
@@ -906,6 +956,7 @@ let currentNode = null;
 let isDrawingOL = false;
 let pointerPos = { x: 0, y: 0 };
 let olCompleted = false;
+let oneLineFinishTimeout = null;
 
 function mulaiOneLine() {
   pindahHalaman('pageLevel2', 'pageOneLine');
@@ -913,6 +964,8 @@ function mulaiOneLine() {
 }
 
 function resetOneLine() {
+  clearTimeout(oneLineFinishTimeout);
+  oneLineFinishTimeout = null;
   visitedEdges = [];
   currentNode = null;
   isDrawingOL = false;
@@ -923,6 +976,12 @@ function resetOneLine() {
     statusEl.style.color = "#c4b5fd";
   }
   drawOneLine();
+}
+
+function lewatiOneLine() {
+  clearTimeout(oneLineFinishTimeout);
+  oneLineFinishTimeout = null;
+  pindahHalaman('pageOneLine', 'pageLevel3');
 }
 
 function getEdgeIndex(u, v) {
@@ -998,7 +1057,8 @@ if (olCanvasEl) {
     e.preventDefault();
     const pos = getCanvasCoords(e, olCanvasEl);
     const hitNode = findNearestNode(pos);
-    if (hitNode !== null && (visitedEdges.length === 0 || hitNode === currentNode)) {
+    const isAllowedStart = visitedEdges.length > 0 || hitNode === 2 || hitNode === 3;
+    if (hitNode !== null && isAllowedStart && (visitedEdges.length === 0 || hitNode === currentNode)) {
       currentNode = hitNode;
       isDrawingOL = true;
       pointerPos = pos;
@@ -1025,7 +1085,8 @@ if (olCanvasEl) {
           statusEl.innerText = "🎉 Keren! Semua garis tersambung sempurna!";
           statusEl.style.color = "#4ade80";
           drawOneLine();
-          setTimeout(() => {
+          oneLineFinishTimeout = setTimeout(() => {
+            oneLineFinishTimeout = null;
             pindahHalaman('pageOneLine', 'pageLevel3');
           }, 900);
           return;
